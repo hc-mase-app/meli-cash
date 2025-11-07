@@ -179,7 +179,7 @@ export default function ReportPage() {
             </div>
 
             <ReportSummary {...reportData.summary} />
-            <CategoryBreakdown data={reportData.categoryBreakdown} />
+            <CategoryBreakdown data={reportData.categoryBreakdown} startDate={startDate} endDate={endDate} />
             <TransactionTable transactions={reportData.transactions} />
           </div>
         </>

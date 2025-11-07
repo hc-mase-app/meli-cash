@@ -9,6 +9,7 @@ export async function GET(request: Request) {
     const search = searchParams.get("search") || ""
     const type = searchParams.get("type")
     const categoryId = searchParams.get("categoryId")
+    const category = searchParams.get("category") // Added category name filter
     const accountId = searchParams.get("accountId")
     const startDate = searchParams.get("startDate")
     const endDate = searchParams.get("endDate")
@@ -20,6 +21,7 @@ export async function GET(request: Request) {
       search,
       type,
       categoryId,
+      category,
       accountId,
       startDate,
       endDate,
@@ -28,8 +30,39 @@ export async function GET(request: Request) {
     let transactions: any[] = []
     let total = 0
 
-    // Build the base query with all filters
-    if (startDate && endDate && type) {
+    if (startDate && endDate && type && category) {
+      // Filter by date range, type, and category name
+      transactions = await sql`
+        SELECT 
+          t.*,
+          c.name as category_name,
+          c.icon as category_icon,
+          c.color as category_color,
+          a.name as account_name,
+          ta.name as to_account_name
+        FROM transactions t
+        LEFT JOIN categories c ON t.category_id = c.id
+        LEFT JOIN accounts a ON t.account_id = a.id
+        LEFT JOIN accounts ta ON t.to_account_id = ta.id
+        WHERE t.type = ${type}
+          AND c.name = ${category}
+          AND t.date >= ${startDate}::DATE 
+          AND t.date <= ${endDate}::DATE
+        ORDER BY t.date DESC, t.created_at DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `
+
+      const countResult = await sql`
+        SELECT COUNT(*) as total
+        FROM transactions t
+        LEFT JOIN categories c ON t.category_id = c.id
+        WHERE t.type = ${type}
+          AND c.name = ${category}
+          AND t.date >= ${startDate}::DATE 
+          AND t.date <= ${endDate}::DATE
+      `
+      total = countResult[0] ? Number(countResult[0].total) : 0
+    } else if (startDate && endDate && type) {
       // Filter by date range and type
       transactions = await sql`
         SELECT 
