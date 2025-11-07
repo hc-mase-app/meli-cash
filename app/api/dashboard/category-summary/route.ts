@@ -3,6 +3,11 @@ import { NextResponse } from "next/server"
 
 export async function GET(request: Request) {
   try {
+    if (!process.env.NEON_DATABASE_URL) {
+      console.log("[v0] Database not configured, returning empty category summary")
+      return NextResponse.json([])
+    }
+
     const { searchParams } = new URL(request.url)
     const type = searchParams.get("type") || "expense"
     const period = searchParams.get("period") || "month"
@@ -18,21 +23,27 @@ export async function GET(request: Request) {
       dateFilter = `AND t.date >= DATE_TRUNC('year', CURRENT_DATE)`
     }
 
-    const results = await sql`
-      SELECT 
-        c.name as category_name,
-        c.color as category_color,
-        COALESCE(SUM(t.amount), 0) as total
-      FROM categories c
-      LEFT JOIN transactions t ON c.id = t.category_id 
-        AND t.type = ${type}
-        ${dateFilter ? sql.unsafe(dateFilter) : sql``}
-      WHERE c.type = ${type}
-      GROUP BY c.id, c.name, c.color
-      HAVING COALESCE(SUM(t.amount), 0) > 0
-      ORDER BY total DESC
-      LIMIT 10
-    `
+    let results
+    try {
+      results = await sql`
+        SELECT 
+          c.name as category_name,
+          c.color as category_color,
+          COALESCE(SUM(t.amount), 0) as total
+        FROM categories c
+        LEFT JOIN transactions t ON c.id = t.category_id 
+          AND t.type = ${type}
+          ${dateFilter ? sql.unsafe(dateFilter) : sql``}
+        WHERE c.type = ${type}
+        GROUP BY c.id, c.name, c.color
+        HAVING COALESCE(SUM(t.amount), 0) > 0
+        ORDER BY total DESC
+        LIMIT 10
+      `
+    } catch (queryError: any) {
+      console.error("[v0] Query error in category-summary:", queryError?.message)
+      return NextResponse.json([])
+    }
 
     if (!results || results.length === 0) {
       return NextResponse.json([])
@@ -48,8 +59,8 @@ export async function GET(request: Request) {
     }))
 
     return NextResponse.json(summary)
-  } catch (error) {
-    console.error("[v0] Error fetching category summary:", error)
+  } catch (error: any) {
+    console.error("[v0] Error fetching category summary:", error?.message || error)
     return NextResponse.json([])
   }
 }

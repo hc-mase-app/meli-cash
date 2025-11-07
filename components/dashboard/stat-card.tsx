@@ -11,20 +11,11 @@ type StatCardProps = {
   icon: LucideIcon
   trend?: "up" | "down" | "neutral"
   className?: string
-  onClick?: () => void
 }
 
-export function StatCard({ title, value, description, icon: Icon, trend, className, onClick }: StatCardProps) {
+export function StatCard({ title, value, description, icon: Icon, trend, className }: StatCardProps) {
   return (
-    <Card
-      className={cn(
-        "overflow-hidden transition-all",
-        onClick && "cursor-pointer hover:shadow-md hover:scale-[1.02]",
-        !onClick && "hover:shadow-md",
-        className,
-      )}
-      onClick={onClick}
-    >
+    <Card className={cn("overflow-hidden transition-all hover:shadow-md", className)}>
       <CardHeader className="flex flex-row items-center justify-between pb-1 space-y-0">
         <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />

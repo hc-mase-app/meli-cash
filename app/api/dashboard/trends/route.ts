@@ -3,6 +3,11 @@ import { NextResponse } from "next/server"
 
 export async function GET(request: Request) {
   try {
+    if (!process.env.NEON_DATABASE_URL) {
+      console.log("[v0] Database not configured, returning empty trends")
+      return NextResponse.json([])
+    }
+
     const { searchParams } = new URL(request.url)
     const period = searchParams.get("period") || "month"
 
@@ -31,17 +36,23 @@ export async function GET(request: Request) {
       dateFilter = `WHERE date >= DATE_TRUNC('year', CURRENT_DATE)`
     }
 
-    const results = await sql.unsafe(`
-      SELECT 
-        ${dateFormat} as period,
-        COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
-        COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
-      FROM transactions
-      ${dateFilter}
-      GROUP BY ${groupBy}
-      ORDER BY ${groupBy} ASC
-      LIMIT 30
-    `)
+    let results
+    try {
+      results = await sql.unsafe(`
+        SELECT 
+          ${dateFormat} as period,
+          COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
+          COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
+        FROM transactions
+        ${dateFilter}
+        GROUP BY ${groupBy}
+        ORDER BY ${groupBy} ASC
+        LIMIT 30
+      `)
+    } catch (queryError: any) {
+      console.error("[v0] Query error in trends:", queryError?.message)
+      return NextResponse.json([])
+    }
 
     if (!results || !Array.isArray(results)) {
       return NextResponse.json([])
@@ -54,8 +65,8 @@ export async function GET(request: Request) {
     }))
 
     return NextResponse.json(trends)
-  } catch (error) {
-    console.error("[v0] Error fetching trends:", error)
+  } catch (error: any) {
+    console.error("[v0] Error fetching trends:", error?.message || error)
     return NextResponse.json([])
   }
 }
