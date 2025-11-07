@@ -12,12 +12,12 @@ export function AboutSection() {
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">Versi</span>
-          <Badge variant="secondary">1.0.0</Badge>
+          <Badge variant="secondary">1.0.1</Badge>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">Build</span>
-          <span className="text-sm font-mono">2024.01</span>
+          <span className="text-sm font-mono">2025.11</span>
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t">

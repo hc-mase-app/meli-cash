@@ -25,14 +25,24 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Meli Cash",
+    startupImage: [
+      {
+        url: "/icon-512.png",
+        media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+      },
+    ],
   },
   applicationName: "Meli Cash",
   formatDetection: {
     telephone: false,
   },
   generator: "v0.app",
+  other: {
+    "mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-capable": "yes",
+  },
 }
 
 export const viewport: Viewport = {
@@ -44,6 +54,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  viewportFit: "cover",
 }
 
 export default function RootLayout({
@@ -54,20 +65,32 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/icon-192.jpg" />
-        <link rel="apple-touch-icon" href="/icon-192.jpg" />
+        <link rel="icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Meli Cash" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="format-detection" content="telephone=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider defaultTheme="light" storageKey="cashflow-theme">
           <ToastProvider>
             <OfflineIndicator />
             <Navigation />
-            <main className="pb-16 md:pb-0">{children}</main>
+            <main
+              className="pb-16 md:pb-0 min-h-screen"
+              style={{
+                paddingTop: "env(safe-area-inset-top)",
+                paddingLeft: "env(safe-area-inset-left)",
+                paddingRight: "env(safe-area-inset-right)",
+              }}
+            >
+              {children}
+            </main>
             <InstallPrompt />
           </ToastProvider>
         </ThemeProvider>
@@ -84,8 +107,6 @@ export default function RootLayout({
                   })
                   .catch(err => console.error('[PWA] Service Worker registration failed:', err));
               });
-            } else {
-              console.log('[PWA] Service Worker not supported');
             }
           `}
         </Script>
