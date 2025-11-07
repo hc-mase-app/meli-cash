@@ -1,10 +1,8 @@
 import { neon } from "@neondatabase/serverless"
 
-export const sql = process.env.NEON_DATABASE_URL
-  ? neon(process.env.NEON_DATABASE_URL)
-  : ((() => {
-      throw new Error("Database not configured")
-    }) as any)
+export const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null
+
+export const isDatabaseConfigured = !!process.env.NEON_DATABASE_URL
 
 export type Transaction = {
   id: number

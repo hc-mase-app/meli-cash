@@ -28,17 +28,22 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "Meli Cash",
   },
+  applicationName: "Meli Cash",
+  formatDetection: {
+    telephone: false,
+  },
   generator: "v0.app",
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#0ea5e9" },
     { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  maximumScale: 5,
+  userScalable: true,
 }
 
 export default function RootLayout({
@@ -52,8 +57,10 @@ export default function RootLayout({
         <link rel="icon" href="/icon-192.jpg" />
         <link rel="apple-touch-icon" href="/icon-192.jpg" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Meli Cash" />
         <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="format-detection" content="telephone=no" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider defaultTheme="light" storageKey="cashflow-theme">
@@ -69,9 +76,16 @@ export default function RootLayout({
             if ('serviceWorker' in navigator) {
               window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
-                  .then(reg => console.log('[PWA] Service Worker registered'))
-                  .catch(err => console.log('[PWA] Service Worker registration failed:', err));
+                  .then(reg => {
+                    console.log('[PWA] Service Worker registered:', reg.scope);
+                    reg.addEventListener('updatefound', () => {
+                      console.log('[PWA] Update found');
+                    });
+                  })
+                  .catch(err => console.error('[PWA] Service Worker registration failed:', err));
               });
+            } else {
+              console.log('[PWA] Service Worker not supported');
             }
           `}
         </Script>
