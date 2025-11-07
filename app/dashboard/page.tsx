@@ -9,7 +9,6 @@ import { TrendChart } from "@/components/dashboard/trend-chart"
 import { PeriodSelector } from "@/components/dashboard/period-selector"
 import { AccountBalances } from "@/components/dashboard/account-balances"
 import { DashboardSkeleton } from "@/components/loading-skeleton"
-import { TransactionDetailSheet } from "@/components/dashboard/transaction-detail-sheet"
 import { formatCurrency } from "@/lib/currency"
 import type { DashboardStats, CategorySummary } from "@/lib/db"
 
@@ -22,13 +21,6 @@ export default function DashboardPage() {
   const [categoryData, setCategoryData] = useState<CategorySummary[]>([])
   const [trendData, setTrendData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [detailSheet, setDetailSheet] = useState<{
-    open: boolean
-    type: "income" | "expense"
-  }>({
-    open: false,
-    type: "income",
-  })
 
   useEffect(() => {
     fetchDashboardData()
@@ -43,9 +35,35 @@ export default function DashboardPage() {
         fetch(`/api/dashboard/trends?period=${period}`),
       ])
 
-      const statsData = await statsRes.json()
-      const categoryDataResult = await categoryRes.json()
-      const trendsData = await trendsRes.json()
+      let statsData
+      try {
+        statsData = await statsRes.json()
+      } catch (jsonError) {
+        console.error("Error parsing stats JSON:", jsonError)
+        statsData = {
+          totalIncome: 0,
+          totalExpense: 0,
+          balance: 0,
+          transactionCount: 0,
+          accountBalances: [],
+        }
+      }
+
+      let categoryDataResult
+      try {
+        categoryDataResult = await categoryRes.json()
+      } catch (jsonError) {
+        console.error("Error parsing category JSON:", jsonError)
+        categoryDataResult = []
+      }
+
+      let trendsData
+      try {
+        trendsData = await trendsRes.json()
+      } catch (jsonError) {
+        console.error("Error parsing trends JSON:", jsonError)
+        trendsData = []
+      }
 
       setStats(statsData)
       setCategoryData(Array.isArray(categoryDataResult) ? categoryDataResult : [])
@@ -64,14 +82,6 @@ export default function DashboardPage() {
     } finally {
       setLoading(false)
     }
-  }
-
-  function handleIncomeClick() {
-    setDetailSheet({ open: true, type: "income" })
-  }
-
-  function handleExpenseClick() {
-    setDetailSheet({ open: true, type: "expense" })
   }
 
   if (loading) {
@@ -99,7 +109,6 @@ export default function DashboardPage() {
           icon={ArrowUpRight}
           trend="up"
           className="border-l-4 border-l-emerald-500"
-          onClick={handleIncomeClick}
         />
         <StatCard
           title="Pengeluaran"
@@ -107,7 +116,6 @@ export default function DashboardPage() {
           icon={ArrowDownRight}
           trend="down"
           className="border-l-4 border-l-red-500"
-          onClick={handleExpenseClick}
         />
         <StatCard
           title="Saldo"
@@ -133,13 +141,6 @@ export default function DashboardPage() {
         <TrendChart data={trendData} title="Tren Keuangan" description="Pemasukan vs Pengeluaran" />
         <CategoryChart data={categoryData} title="Kategori Pengeluaran" description="Distribusi per kategori" />
       </div>
-
-      <TransactionDetailSheet
-        open={detailSheet.open}
-        onOpenChange={(open) => setDetailSheet((prev) => ({ ...prev, open }))}
-        transactionType={detailSheet.type}
-        period={period}
-      />
     </div>
   )
 }

@@ -1,12 +1,16 @@
 {
-  "name": "Meli Cash",
+  "name": "Meli Cash - Kelola Keuangan Pribadi",
   "short_name": "Meli Cash",
-  "description": "Aplikasi untuk mengelola pemasukan, pengeluaran, dan laporan keuangan pribadi",
+  "description": "Aplikasi PWA untuk mencatat dan memantau pemasukan, pengeluaran, serta laporan keuangan pribadi",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0ea5e9",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
+  "categories": ["finance", "productivity"],
+  "lang": "id",
+  "dir": "ltr",
+  "scope": "/",
   "icons": [
     {
       "src": "/icon-192.jpg",
@@ -27,15 +31,8 @@
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshot-desktop.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide"
     }
   ],
-  "categories": ["finance", "productivity", "business"],
   "shortcuts": [
     {
       "name": "Dashboard",
@@ -45,7 +42,7 @@
       "icons": [{ "src": "/icon-192.jpg", "sizes": "192x192" }]
     },
     {
-      "name": "Tambah Transaksi",
+      "name": "Transaksi",
       "short_name": "Transaksi",
       "description": "Tambah transaksi baru",
       "url": "/transactions",

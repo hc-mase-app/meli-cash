@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "Meli Cash",
   },
-    generator: 'v0.app'
+  generator: "v0.app",
 }
 
 export const viewport: Viewport = {
@@ -51,6 +51,9 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/icon-192.jpg" />
         <link rel="apple-touch-icon" href="/icon-192.jpg" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider defaultTheme="light" storageKey="cashflow-theme">

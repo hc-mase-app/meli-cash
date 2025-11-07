@@ -3,6 +3,18 @@ import { NextResponse } from "next/server"
 
 export async function GET(request: Request) {
   try {
+    if (!process.env.NEON_DATABASE_URL) {
+      console.log("[v0] Database not configured, returning empty data")
+      return NextResponse.json({
+        totalIncome: 0,
+        totalExpense: 0,
+        balance: 0,
+        transactionCount: 0,
+        accountBalances: [],
+        error: "Database not configured",
+      })
+    }
+
     const { searchParams } = new URL(request.url)
     const period = searchParams.get("period") || "month"
     const startDate = searchParams.get("startDate")
@@ -95,18 +107,22 @@ export async function GET(request: Request) {
     return NextResponse.json({
       totalIncome,
       totalExpense,
-      balance: totalBalance, // Always show total account balance
+      balance: totalBalance,
       transactionCount,
       accountBalances,
     })
   } catch (error: any) {
     console.error("[v0] Error fetching dashboard stats:", error?.message || error)
-    return NextResponse.json({
-      totalIncome: 0,
-      totalExpense: 0,
-      balance: 0,
-      transactionCount: 0,
-      accountBalances: [],
-    })
+    return NextResponse.json(
+      {
+        totalIncome: 0,
+        totalExpense: 0,
+        balance: 0,
+        transactionCount: 0,
+        accountBalances: [],
+        error: error?.message || "Unknown error",
+      },
+      { status: 200 },
+    ) // Return 200 with error field instead of 500
   }
 }
